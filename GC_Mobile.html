@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#667eea">
+    <title>💶 Gogo's Calculator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding-top: 80px;
+        }
+
+        /* ============================================
+           ANIMATED TOP TITLE
+           ============================================ */
+        .top-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 200% 200%;
+            animation: gradient-slide 4s ease infinite;
+            padding: 15px 10px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        @keyframes gradient-slide {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .top-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent 30%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                transparent 70%);
+            animation: shine-move 3s infinite;
+        }
+
+        @keyframes shine-move {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .title-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .title-letter {
+            display: inline-block;
+            font-size: 28px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 
+                0 2px 10px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(255, 255, 255, 0.5);
+            animation: bounce-letter 2s ease-in-out infinite;
+            animation-delay: calc(var(--i) * 0.1s);
+        }
+
+        @keyframes bounce-letter {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .title-apostrophe {
+            color: #ffd700;
+            font-size: 28px;
+            text-shadow: 
+                0 0 15px #ffd700,
+                0 0 30px #ffd700;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.5); }
+        }
+
+        .title-sparkle {
+            position: absolute;
+            font-size: 16px;
+            animation: float-sparkle 3s ease-in-out infinite;
+        }
+
+        @keyframes float-sparkle {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1) rotate(180deg) translateY(-10px);
+            }
+        }
+
+        /* ============================================
+           MAIN CONTAINER
+           ============================================ */
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 15px;
+            min-height: calc(100vh - 80px);
+        }
+
+        .card {
+            background: white;
+            border-radius: 25px;
+            padding: 25px 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================
+           EXCHANGE RATE CARD
+           ============================================ */
+        .rate-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rate-card::before {
+            content: '💶';
+            position: absolute;
+            font-size: 120px;
+            opacity: 0.1;
+            right: -20px;
+            top: -30px;
+            animation: rotate-slow 20s linear infinite;
+        }
+
+        @keyframes rotate-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .rate-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .rate-value {
+            font-size: 24px;
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+        }
+
+        .rate-flags {
+            font-size: 28px;
+            margin-top: 8px;
+        }
+
+        /* ============================================
+           INPUT SECTION
+           ============================================ */
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-box {
+            display: flex;
+            align-items: stretch;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 3px solid transparent;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .input-box:focus-within {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        input[type="number"],
+        select {
+            flex: 1;
+            padding: 18px 15px;
+            font-size: 22px;
+            font-weight: 700;
+            border: none;
+            background: transparent;
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+        }
+
+        input[type="number"]::placeholder {
+            color: #aaa;
+            font-weight: 400;
+        }
+
+        /* Remove spinner buttons on mobile */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        select {
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            padding-right: 40px;
+        }
+
+        .currency-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 18px 20px;
+            font-size: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 90px;
+        }
+
+        /* ============================================
+           QUICK BUTTONS
+           ============================================ */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-btn {
+            background: white;
+            border: 3px solid #667eea;
+            color: #667eea;
+            padding: 15px 5px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-btn:active {
+            transform: scale(0.95);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .quick-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+
+        .quick-btn:active::before {
+            width: 200px;
+            height: 200px;
+        }
+
+        /* ============================================
+           CALCULATE BUTTON
+           ============================================ */
+        .calc-btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: 800;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 200% 200%;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            animation: gradient-btn 3s ease infinite;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradient-btn {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .calc-btn:active {
+            transform: scale(0.97);
+        }
+
+        .calc-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent 30%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                transparent 70%);
+            transform: rotate(45deg);
+            animation: btn-shine 3s infinite;
+        }
+
+        @keyframes btn-shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .btn-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* ============================================
+           ERROR MESSAGE
+           ============================================ */
+        .error-card {
+            background: linear-gradient(135deg, #ff0844, #ff5478);
+            color: white;
+            display: none;
+            animation: shake 0.5s;
+            margin-bottom: 15px;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .error-card.show {
+            display: block;
+        }
+
+        .error-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .error-text {
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* ============================================
+           RESULT CARD
+           ============================================ */
+        .result-card {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '💰';
+            position: absolute;
+            font-size: 180px;
+            opacity: 0.1;
+            right: -40px;
+            top: -60px;
+            animation: rotate-slow 15s linear infinite;
+        }
+
+        .result-card.show {
+            display: block;
+            animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-emoji {
+            font-size: 60px;
+            margin-bottom: 10px;
+            animation: spin-in 0.8s ease-out;
+        }
+
+        @keyframes spin-in {
+            from {
+                transform: rotate(-180deg) scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: rotate(0deg) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-title {
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            opacity: 0.95;
+        }
+
+        .result-amount {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            animation: scale-in 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes scale-in {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .stat-icon {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        /* Breakdown */
+        .breakdown {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px 15px;
+            margin-bottom: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .breakdown-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 14px;
+        }
+
+        .breakdown-row:last-child {
+            border-bottom: none;
+            padding-top: 15px;
+            margin-top: 10px;
+            border-top: 3px solid rgba(255, 255, 255, 0.4);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .breakdown-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .breakdown-value {
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        /* Action Buttons */
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 3px solid white;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+        }
+
+        .action-btn:active {
+            background: white;
+            color: #11998e;
+            transform: scale(0.95);
+        }
+
+        /* ============================================
+           UTILITIES
+           ============================================ */
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-0 {
+            margin-bottom: 0 !important;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Prevent zoom on input focus iOS */
+        @media screen and (max-width: 767px) {
+            input[type="number"],
+            select {
+                font-size: 16px;
+            }
+        }
+
+        /* Small phones */
+        @media screen and (max-width: 375px) {
+            .title-letter {
+                font-size: 24px;
+            }
+
+            .quick-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+
+            .quick-btn {
+                padding: 12px 3px;
+                font-size: 14px;
+            }
+
+            .result-amount {
+                font-size: 40px;
+            }
+
+            .stats-grid {
+                gap: 8px;
+            }
+
+            .stat-box {
+                padding: 12px 8px;
+            }
+        }
+
+        /* Very small phones */
+        @media screen and (max-width: 360px) {
+            .container {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 20px 15px;
+            }
+
+            .title-letter {
+                font-size: 22px;
+            }
+
+            .quick-btn {
+                font-size: 13px;
+            }
+        }
+
+        /* Landscape mode */
+        @media screen and (max-height: 500px) and (orientation: landscape) {
+            body {
+                padding-top: 60px;
+            }
+
+            .top-banner {
+                padding: 10px;
+            }
+
+            .title-letter {
+                font-size: 20px;
+            }
+
+            .card {
+                margin-bottom: 10px;
+                padding: 15px;
+            }
+
+            .result-emoji {
+                font-size: 40px;
+            }
+
+            .result-amount {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-banner">
+        <div class="title-content">
+            <span class="title-letter" style="--i: 0">G</span>
+            <span class="title-letter" style="--i: 1">o</span>
+            <span class="title-letter" style="--i: 2">g</span>
+            <span class="title-letter" style="--i: 3">o</span>
+            <span class="title-apostrophe" style="--i: 4">'</span>
+            <span class="title-letter" style="--i: 5">s</span>
+            <span style="display: inline-block; width: 8px;"></span>
+            <span class="title-letter" style="--i: 6">C</span>
+            <span class="title-letter" style="--i: 7">a</span>
+            <span class="title-letter" style="--i: 8">l</span>
+            <span class="title-letter" style="--i: 9">c</span>
+            <span class="title-letter" style="--i: 10">u</span>
+            <span class="title-letter" style="--i: 11">l</span>
+            <span class="title-letter" style="--i: 12">a</span>
+            <span class="title-letter" style="--i: 13">t</span>
+            <span class="title-letter" style="--i: 14">o</span>
+            <span class="title-letter" style="--i: 15">r</span>
+        </div>
+        <span class="title-sparkle" style="top: 20%; left: 15%; animation-delay: 0s;">✨</span>
+        <span class="title-sparkle" style="top: 30%; right: 15%; animation-delay: 1s;">⭐</span>
+        <span class="title-sparkle" style="top: 50%; left: 10%; animation-delay: 2s;">💫</span>
+        <span class="title-sparkle" style="top: 40%; right: 10%; animation-delay: 1.5s;">🌟</span>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Exchange Rate Card -->
+        <div class="card rate-card">
+            <div class="rate-label">Обменен курс:</div>
+            <div class="rate-value" id="rateDisplay">1 EUR = 1.95583 BGN</div>
+            <div class="rate-flags">🇪🇺 ➜ 🇧🇬</div>
+        </div>
+
+        <!-- Price Input -->
+        <div class="card">
+            <div class="section-title">
+                <span class="title-icon">🏷️</span>
+                Цена на продукта:
+            </div>
+            <div class="input-group">
+                <div class="input-box">
+                    <input type="number" id="priceInput" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+                    <div class="currency-badge">€ EUR</div>
+                </div>
+            </div>
+
+            <!-- Quick Buttons -->
+            <div class="quick-grid">
+                <button class="quick-btn" onclick="setPrice(5)">5€</button>
+                <button class="quick-btn" onclick="setPrice(10)">10€</button>
+                <button class="quick-btn" onclick="setPrice(20)">20€</button>
+                <button class="quick-btn" onclick="setPrice(50)">50€</button>
+                <button class="quick-btn" onclick="setPrice(100)">100€</button>
+                <button class="quick-btn" onclick="setPrice(150)">150€</button>
+                <button class="quick-btn" onclick="setPrice(200)">200€</button>
+                <button class="quick-btn" onclick="setPrice(500)">500€</button>
+            </div>
+        </div>
+
+        <!-- Payment Input -->
+        <div class="card">
+            <div class="section-title">
+                <span class="title-icon">💵</span>
+                Клиентът плати:
+            </div>
+            <div class="input-group mb-0">
+                <div class="input-box">
+                    <input type="number" id="paidInput" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+                    <select id="currencySelect" onchange="updateRate()">
+                        <option value="BGN">лв BGN</option>
+                        <option value="EUR">€ EUR</option>
+                        <option value="USD">$ USD</option>
+                        <option value="GBP">£ GBP</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exchange Rate Input (hidden by default) -->
+        <div class="card hidden" id="rateCard">
+            <div class="section-title">
+                <span class="title-icon">💱</span>
+                Курс (1 <span id="currName">EUR</span> = ? BGN):
+            </div>
+            <div class="input-group mb-0">
+                <div class="input-box">
+                    <input type="number" id="rateInput" placeholder="1.95583" step="0.01" min="0" value="1.95583" inputmode="decimal">
+                    <div class="currency-badge">лв</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calculate Button -->
+        <button class="calc-btn" onclick="calculate()">
+            <span class="btn-content">
+                <span>🧮</span>
+                <span>ИЗЧИСЛИ</span>
+                <span>✨</span>
+            </span>
+        </button>
+
+        <!-- Error Card -->
+        <div class="card error-card" id="errorCard">
+            <div class="error-icon">⚠️</div>
+            <div class="error-text" id="errorText"></div>
+        </div>
+
+        <!-- Result Card -->
+        <div class="card result-card" id="resultCard">
+            <div class="text-center">
+                <div class="result-emoji">💰</div>
+                <div class="result-title">Ресто за връщане:</div>
+                <div class="result-amount" id="resultAmount">0.00 €</div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-icon">🏷️</div>
+                    <div class="stat-label">Цена</div>
+                    <div class="stat-value" id="statPrice">0€</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">💵</div>
+                    <div class="stat-label">Платено</div>
+                    <div class="stat-value" id="statPaid">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">💱</div>
+                    <div class="stat-label">Курс</div>
+                    <div class="stat-value" id="statRate">1.96</div>
+                </div>
+            </div>
+
+            <!-- Breakdown -->
+            <div class="breakdown">
+                <div class="breakdown-title">📊 Разбивка:</div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">
+                        <span>🏷️</span> Цена (EUR):
+                    </span>
+                    <span class="breakdown-value" id="bdPriceEUR">0.00€</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">
+                        <span>🔄</span> Цена (BGN):
+                    </span>
+                    <span class="breakdown-value" id="bdPriceBGN">0.00лв</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">
+                        <span>💵</span> Платено:
+                    </span>
+                    <span class="breakdown-value" id="bdPaid">0.00</span>
+                </div>
+                <div class="breakdown-row hidden" id="bdRateRow">
+                    <span class="breakdown-label">
+                        <span>💱</span> Курс:
+                    </span>
+                    <span class="breakdown-value" id="bdRate">1.96</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">
+                        <span>💰</span> Платено (BGN):
+                    </span>
+                    <span class="breakdown-value" id="bdPaidBGN">0.00лв</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">
+                        <span>✅</span> РЕСТО:
+                    </span>
+                    <span class="breakdown-value" id="bdChange">0.00€</span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="action-grid">
+                <button class="action-btn" onclick="reset()">🔄 Ново</button>
+                <button class="action-btn" onclick="share()">📤 Сподели</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const EUR_TO_BGN = 1.95583;
+        const defaultRates = {
+            'BGN': EUR_TO_BGN,
+            'EUR': 1,
+            'USD': 1.09,
+            'GBP': 0.85
+        };
+
+        // Sound system
+        const playSound = (freq, duration = 0.1) => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = freq;
+                gain.gain.value = 0.1;
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        };
+
+        // Update exchange rate display
+        function updateRate() {
+            const curr = document.getElementById('currencySelect').value;
+            const rateCard = document.getElementById('rateCard');
+            const rateInput = document.getElementById('rateInput');
+            const rateDisplay = document.getElementById('rateDisplay');
+            const currName = document.getElementById('currName');
+
+            playSound(800, 0.05);
+
+            if (curr === 'EUR') {
+                rateCard.classList.add('hidden');
+                rateDisplay.textContent = '1 EUR = 1 EUR';
+            } else if (curr === 'BGN') {
+                rateCard.classList.add('hidden');
+                rateDisplay.textContent = `1 EUR = ${EUR_TO_BGN} BGN`;
+            } else {
+                rateCard.classList.remove('hidden');
+                const rate = defaultRates[curr];
+                rateInput.value = rate;
+                currName.textContent = curr;
+                rateDisplay.textContent = `1 EUR = ${rate} ${curr}`;
+            }
+        }
+
+        // Set quick price
+        function setPrice(amount) {
+            playSound(800, 0.05);
+            document.getElementById('priceInput').value = amount;
+            
+            // Vibrate if supported
+            if ('vibrate' in navigator) {
+                navigator.vibrate(50);
+            }
+        }
+
+        // Calculate
+        function calculate() {
+            playSound(600, 0.1);
+            
+            const priceEUR = parseFloat(document.getElementById('priceInput').value) || 0;
+            const paid = parseFloat(document.getElementById('paidInput').value) || 0;
+            const curr = document.getElementById('currencySelect').value;
+
+            // Hide results
+            document.getElementById('resultCard').classList.remove('show');
+            document.getElementById('errorCard').classList.remove('show');
+
+            // Validate
+            if (priceEUR <= 0) {
+                showError('❌ Въведи цена!');
+                return;
+            }
+
+            if (paid <= 0) {
+                showError('❌ Въведи платената сума!');
+                return;
+            }
+
+            // Calculate
+            const priceBGN = priceEUR * EUR_TO_BGN;
+            let paidBGN, rate;
+
+            if (curr === 'BGN') {
+                paidBGN = paid;
+                rate = 1;
+            } else if (curr === 'EUR') {
+                paidBGN = paid * EUR_TO_BGN;
+                rate = EUR_TO_BGN;
+            } else {
+                rate = parseFloat(document.getElementById('rateInput').value) || defaultRates[curr];
+                const paidEUR = paid / rate;
+                paidBGN = paidEUR * EUR_TO_BGN;
+            }
+
+            // Check if enough
+            if (paidBGN < priceBGN) {
+                const short = (priceBGN - paidBGN).toFixed(2);
+                const shortEUR = (short / EUR_TO_BGN).toFixed(2);
+                showError(`💸 Липсват ${shortEUR}€ (${short}лв)`);
+                return;
+            }
+
+            // Calculate change
+            const changeBGN = paidBGN - priceBGN;
+            const changeEUR = changeBGN / EUR_TO_BGN;
+
+            // Show result
+            showResult(priceEUR, priceBGN, paid, curr, rate, paidBGN, changeBGN, changeEUR);
+        }
+
+        // Show error
+        function showError(msg) {
+            playSound(200, 0.2);
+            if ('vibrate' in navigator) {
+                navigator.vibrate([100, 50, 100]);
+            }
+            document.getElementById('errorText').textContent = msg;
+            document.getElementById('errorCard').classList.add('show');
+            
+            setTimeout(() => {
+                document.getElementById('errorCard').classList.remove('show');
+            }, 4000);
+        }
+
+        // Show result
+        function showResult(priceEUR, priceBGN, paid, curr, rate, paidBGN, changeBGN, changeEUR) {
+            // Play success sound
+            [523.25, 659.25, 783.99].forEach((f, i) => {
+                setTimeout(() => playSound(f, 0.15), i * 100);
+            });
+
+            // Vibrate
+            if ('vibrate' in navigator) {
+                navigator.vibrate([50, 50, 50]);
+            }
+
+            // Update stats
+            document.getElementById('statPrice').textContent = `${priceEUR.toFixed(2)}€`;
+            document.getElementById('statPaid').textContent = `${paid.toFixed(2)} ${curr}`;
+            
+            if (curr === 'EUR') {
+                document.getElementById('statRate').textContent = '1:1.96';
+            } else if (curr === 'BGN') {
+                document.getElementById('statRate').textContent = '1:1';
+            } else {
+                document.getElementById('statRate').textContent = `1:${rate.toFixed(2)}`;
+            }
+
+            // Update breakdown
+            document.getElementById('bdPriceEUR').textContent = `${priceEUR.toFixed(2)}€`;
+            document.getElementById('bdPriceBGN').textContent = `${priceBGN.toFixed(2)}лв`;
+            document.getElementById('bdPaid').textContent = `${paid.toFixed(2)} ${curr}`;
+            document.getElementById('bdPaidBGN').textContent = `${paidBGN.toFixed(2)}лв`;
+            document.getElementById('bdChange').textContent = `${changeEUR.toFixed(2)}€ (${changeBGN.toFixed(2)}лв)`;
+
+            // Rate row
+            const rateRow = document.getElementById('bdRateRow');
+            if (curr === 'EUR') {
+                rateRow.classList.remove('hidden');
+                document.getElementById('bdRate').textContent = `1 EUR = ${EUR_TO_BGN} BGN`;
+            } else if (curr === 'BGN') {
+                rateRow.classList.add('hidden');
+            } else {
+                rateRow.classList.remove('hidden');
+                document.getElementById('bdRate').textContent = `1 EUR = ${rate.toFixed(2)} ${curr}`;
+            }
+
+            // Result amount
+            document.getElementById('resultAmount').textContent = `${changeEUR.toFixed(2)} €`;
+
+            // Show
+            document.getElementById('resultCard').classList.add('show');
+
+            // Scroll to result
+            setTimeout(() => {
+                document.getElementById('resultCard').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'nearest' 
+                });
+            }, 100);
+        }
+
+        // Reset
+        function reset() {
+            playSound(800, 0.05);
+            if ('vibrate' in navigator) {
+                navigator.vibrate(50);
+            }
+            
+            document.getElementById('priceInput').value = '';
+            document.getElementById('paidInput').value = '';
+            document.getElementById('currencySelect').value = 'BGN';
+            document.getElementById('resultCard').classList.remove('show');
+            updateRate();
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Share
+        function share() {
+            playSound(800, 0.05);
+            
+            const amount = document.getElementById('resultAmount').textContent;
+            const text = `Ресто: ${amount}\n\nИзчислено с Gogo's Calculator 💶`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Gogo\'s Calculator',
+                    text: text
+                }).catch(() => {});
+            } else {
+                // Fallback - copy to clipboard
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        alert('Копирано в clipboard! 📋');
+                    });
+                }
+            }
+        }
+
+        // Initialize
+        updateRate();
+
+        // Prevent zoom on double tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+
+        // Add Enter key support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                calculate();
+            }
+        });
+    </script>
+</body>
+</html>
